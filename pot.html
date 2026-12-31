@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two pots</title>
+<style>
+:root{--ink:#1d2529;--soft:#56646b;--line:#cfd7da;--blue:#0b5fa5}*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:#f6f4ef}
+header,main{max-width:1240px;margin:0 auto;padding:16px 22px}h1{font-size:27px;margin:0}h2{font-size:21px;margin:0 0 6px}p{margin:6px 0 12px;max-width:78ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{font:inherit;padding:8px 15px;border:2px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}button:hover{background:#e8f1f9}
+button.on,button[aria-pressed=true]{background:var(--blue);color:#fff}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #e39b2d;outline-offset:2px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:850px){.two{grid-template-columns:1fr}}
+.pot{text-align:center}.pot svg{height:230px}.say{min-height:44px;font-size:22px;font-weight:600}.say span{background:#fff3b8;border-radius:16px;padding:6px 16px}
+table{border-collapse:collapse;margin:10px 0}th,td{border:1px solid var(--line);padding:6px 11px;text-align:left}th{background:#eef0f2}td label{margin-right:14px;white-space:nowrap}
+.big{font:700 44px/1.1 ui-monospace,Consolas,monospace;background:#e5ecd9;border-radius:8px;padding:8px 18px;display:inline-block;min-width:190px;text-align:right}
+input[type=number],input[type=text]{font:inherit;width:90px;padding:5px;background:#fff3b8;border:1px solid #b9a95a;border-radius:5px}.msg{font-weight:600;min-height:26px}.small{color:var(--soft);font-size:15px}textarea{width:100%;height:170px;font:15px/1.4 ui-monospace,Consolas,monospace}svg{max-width:100%;height:auto}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>The flowerpot that says thank you</h1><p class="small">This page plays a made-up pot with a battery of 3 volts. Nothing is wired, and nothing is connected to the mains. The page works out the voltages of the drawn parts. It leaves out water that sinks in slowly, damp on the board, and parts that get old.</p>
+<div class="tabs" id="tabs"><button data-t="0">Part 1: two pots</button><button data-t="1">Part 1: ten places</button><button data-t="2">Part 2: the meter</button><button data-t="3">Part 3: your drawing</button><button data-t="4">My record</button></div></header>
+<main>
+<div class="t"><section><h2>Two pots</h2><p>Choose a scene for both pots. Then 30 seconds pass, in 10 seconds of your time.</p>
+<div class="tabs"><button data-s="none">Take the plant out</button><button data-s="dry">Put in a dry plant</button><button data-s="water">Water the dry plant</button><label style="align-self:center"><input type="checkbox" id="snd"> with a voice, if your browser has one</label></div>
+<p class="msg" id="clock" aria-live="polite"></p><div class="two"><div class="pot"><h2>Pot 4</h2><div class="say" id="s4"></div><div id="p4"></div><p id="l4" style="margin:auto"></p></div><div class="pot"><h2>Pot 13</h2><div class="say" id="s13"></div><div id="p13"></div><p id="l13" style="margin:auto"></p></div></div></section></div>
+<div class="t" hidden><section><h2>Two drawings of the same board</h2><p>Follow the line from each place until you reach a name in blue. At the speaker, take the number of the chip's pin. Both drawings are revision A. They also stand in <code>Two_drawings.pdf</code>.</p>
+<div class="two"><div><b>Circuit drawing</b><div id="dc"></div></div><div><b>Board drawing</b><div id="db"></div></div></div></section>
+<section><h2>Ten places</h2><p>Does this end join the same line on both drawings? Where the row says "two ends", both ends count together, and they may change places.</p><table id="ten"></table><button id="count">Count my list</button><p class="msg" id="cm" aria-live="polite"></p></section></div>
+<div class="t" hidden><section><h2>1. What should the meter show?</h2><p>A dry plant stands in the pot. The black tip of the meter stays on ZERO. Work from the circuit drawing. What should the red tip find, in volts?</p>
+<p>PLUS <input type="text" inputmode="decimal" id="g0"> S <input type="text" inputmode="decimal" id="g1"> T <input type="text" inputmode="decimal" id="g2"> <button id="guess">Keep my predictions</button></p><p class="msg" id="gm" aria-live="polite"></p></section>
+<section id="mt" hidden><h2>2. Measure both boards</h2><p>Here are the real boards, with a dry plant in the soil. Choose a pot, then touch PLUS, S and T, on the picture or with the buttons.</p>
+<div class="tabs"><button data-b="4">Pot 4</button><button data-b="13">Pot 13</button><span style="width:20px"></span><button data-m="PLUS">Touch PLUS</button><button data-m="S">Touch S</button><button data-m="T">Touch T</button></div>
+<div class="two" style="grid-template-columns:2fr 1fr;margin-top:12px"><div id="mb"></div><div><div class="big" id="mv">0.00 V</div><table id="mr"></table></div></div></section></div>
+<div class="t" hidden><section><h2>Your board drawing</h2><p>It begins as revision A. A button turns one printed mark round. The page then builds a board as your drawing says, and plays it.</p><div class="tabs" id="turns"></div><div id="yb" style="max-width:760px;margin:10px 0"></div>
+<button id="play">Play the three scenes</button> <button id="back">Back to revision A</button><p class="msg" id="ym" aria-live="polite"></p><table id="tries"></table><p class="small">The highest voltage at T, and how often the pot speaks in 30 seconds. The chip speaks when T is above 1.5 volts.</p></section></div>
+<div class="t" hidden><section><h2>My record</h2><p>Copy what you need into your logbook. The page keeps it in this browser only.</p><textarea id="rec" readonly aria-label="My record"></textarea><p><button id="copy">Copy</button> <button id="wipe">Delete everything and start again</button></p><p class="msg" id="rm" aria-live="polite"></p></section></div>
+</main>
+<script>
+const IS=2.52e-9,NVT=1.752*0.02585,RS=0.568;
+function idi(v){ if(v<0.05) return IS*(Math.exp(Math.max(v,-5)/NVT)-1); let lo=0,hi=v;
+  for(let k=0;k<45;k++){ const m=(lo+hi)/2; if(m+RS*IS*(Math.exp(Math.min(m/NVT,60))-1)>v) hi=m; else lo=m; } return IS*(Math.exp(lo/NVT)-1); }
+function solve(f){ let lo=-6,hi=9; for(let k=0;k<45;k++){ const m=(lo+hi)/2; if(f(m)>0) hi=m; else lo=m; } return (lo+hi)/2; }
+const DRY=9e5,WET=2e4,V=3,R1=1e5,C=1e-5;
+function pot(b,meter){ const R2=meter==='T'?1/(1e-6+1e-7):1e6, r1=meter==='S'?1/(1e-5+1e-7):R1;
+  const iT=T=>T/R2+(b.D1==='PLUS'?idi(T-V):-idi(V-T))+(b.D2==='T'?-idi(-T):idi(T));
+  const rest=soil=>({S:soil===null?0:V*r1/(r1+soil),T:solve(iT)});
+  function run(soil,start,secs=30,dt=0.02){ let {S,T}=rest(start),vc=S-T,look=0,top=T; const said=[];
+    for(let k=0;k<secs/dt;k++){ const t=k*dt,r=soil(t),g=r===null?0:1/r;
+      T=solve(T=>{const i=iT(T); return T+vc+i*dt/C-(g*V-i)/(g+1/R1);}); vc+=iT(T)*dt/C; top=Math.max(top,T);
+      if(t>=look&&T>1.5){ said.push(Math.round(t)); look=t+10; } }
+    return {top,said}; }
+  return {iT,rest,run}; }
+function scene(b,name){ const s={none:[()=>null,null],dry:[()=>DRY,DRY],water:[t=>t<1?DRY:WET,DRY]}[name]; return pot(b).run(...s); }
+function stop(b){ if(b.BT1!=='PLUS'||b.C2!=='PLUS'||b.U1!=='ZERO') return 'way'; if(b.D1!=='PLUS'&&b.D2!=='T') return 'short'; return ''; }
+function meter(b,p){ return p==='PLUS'?3:pot(b,p).rest(DRY)[p]; }
+const REVA={BT1:'PLUS',D1:'T',D2:'T',C2:'PLUS',U1:'ZERO',LS1:'4'}, POT4={...REVA,D1:'PLUS'}, POT13={...REVA};
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`, ln=(d,o='')=>`<path d="${d}" fill="none" ${o}/>`;
+const wrap=(w,h,s,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#1d2529">${s}</svg>`;
+const res=(x,y1,y2)=>{const a=(y1+y2)/2; return ln(`M${x} ${y1}V${a-28}M${x} ${a+28}V${y2}`,'stroke="#1d2529" stroke-width="2.5"')+`<rect x="${x-11}" y="${a-28}" width="22" height="56" fill="#fff" stroke="#1d2529" stroke-width="2.5"/>`;};
+function circuit(){ const k='stroke="#1d2529" stroke-width="2.5"',dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5"/>`;
+  const dio=(x,y1,y2)=>{const a=(y1+y2)/2; return ln(`M${x} ${y1}V${y2}M${x-15} ${a-13}H${x+15}`,k)+`<path d="M${x-15} ${a+13}H${x+15}L${x} ${a-13}Z"/>`;};
+  let s=ln('M80 60V210M80 250V430M60 60H700V150M80 430H700V330M280 60V120M280 200V240H345M375 240H640M850 205H760M760 275H850M850 205V215M850 265V275',k).replace('M60 60','M80 60');
+  s+=ln('M52 210H108',k)+ln('M66 250H94','stroke="#1d2529" stroke-width="6"')+ln('M80 210V212',k)+tx(112,206,'+','font-size="26"')+tx(112,250,'BT1')+tx(112,272,'3 V');
+  s+=ln('M180 60V222M180 240V430M156 222H204',k)+ln('M156 246Q180 230 204 246',k)+tx(206,214,'+','font-size="26"')+tx(206,262,'C2');
+  s+=`<rect x="258" y="120" width="44" height="80" fill="#fff" ${k}/>`+ln('M272 130V190M288 130V190','stroke="#1d2529" stroke-width="4"')+tx(310,150,'X1')+tx(310,172,'two prongs')+tx(310,192,'in the soil');
+  s+=res(280,240,430)+tx(300,330,'R1')+tx(300,352,'100 k')+ln('M345 216V264M375 216V264','stroke="#1d2529" stroke-width="4"')+tx(348,292,'C1');
+  s+=dio(460,60,240)+tx(484,156,'D1')+dio(460,240,430)+tx(484,342,'D2')+res(570,240,430)+tx(590,330,'R2')+tx(586,352,'1000 k','font-size="16"');
+  s+=`<rect x="640" y="150" width="120" height="180" fill="#f3f5f6" ${k}/>`+tx(700,235,'U1','text-anchor="middle" font-weight="bold"')+tx(700,258,'voice chip','text-anchor="middle" font-size="17"')+tx(708,142,'pin 3')+tx(708,352,'pin 1')+tx(612,230,'2')+tx(768,197,'5')+tx(768,300,'4');
+  s+=`<circle cx="850" cy="240" r="25" fill="#fff" ${k}/>`+ln('M842 228V252M842 234H848L860 224V256L848 246H842',k)+tx(866,206,'+','font-size="26"')+tx(824,322,'LS1')+tx(806,344,'speaker');
+  s+=[[180,60],[180,430],[280,60],[280,430],[460,60],[460,430],[280,240],[460,240],[570,240],[570,430]].map(p=>dot(...p)).join('');
+  const N='font-weight="bold" fill="#0b5fa5"'; s+=tx(350,48,'PLUS',N)+tx(350,456,'ZERO',N)+tx(308,232,'S',N)+tx(520,230,'T',N);
+  return wrap(930,480,s,'Circuit drawing'); }
+function board(b,real,touch){ const cu='stroke="#dca765" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"', K='stroke="#1d2529" stroke-width="2.5"';
+  let s=`<rect x="10" y="10" width="910" height="480" rx="22" fill="${real?'#dcebdd':'#fbfbf8'}" stroke="#8a969c" stroke-width="2"/>`;
+  s+=ln('M80 290H128V50H600V200H635M190 50V205M290 50V110M440 50V110M520 50V110',cu)+ln('M80 210H40V450H600V300H635M190 450V295M290 450V395M480 450V385',cu)+ln('M290 185V325M290 250H350',cu)+ln('M420 250H635M440 185V250M520 185V250M480 250V310',cu)+ln('M745 250H782V200H840M745 300H840',cu);
+  const pads=[[80,210],[80,290],[190,205],[190,295],[290,110],[290,185],[290,325],[290,395],[350,250],[420,250],[440,110],[440,185],[520,110],[520,185],[480,310],[480,385],[635,200],[635,250],[635,300],[745,200],[745,250],[745,300],[840,200],[840,300]];
+  s+=pads.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#b97a2e"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff"/>`).join('');
+  const fill=c=>real?`fill="${c}" fill-opacity=".93"`:'fill="none"', plus=(x,y)=>tx(x,y,'+','font-size="30" font-weight="bold" text-anchor="middle"');
+  s+=`<rect x="58" y="185" width="44" height="130" rx="8" ${fill('#c9ced2')} ${K}/>`+plus(80,b.BT1==='PLUS'?243:277)+tx(60,176,'BT1');
+  s+=`<ellipse cx="190" cy="250" rx="26" ry="66" ${fill('#a9c6dd')} ${K}/>`+plus(190,b.C2==='PLUS'?276:244)+tx(222,256,'C2');
+  s+=`<rect x="272" y="305" width="36" height="110" rx="5" ${fill('#eef0f1')} ${K}/>`+tx(318,358,'X1')+tx(318,380,'prongs');
+  for(const [x,n] of [[290,'R1'],[520,'R2']]) s+=`<rect x="${x-14}" y="118" width="28" height="60" rx="5" ${fill('#e8d3b0')} ${K}/>`+tx(x+22,154,n);
+  s+=`<rect x="358" y="234" width="54" height="32" rx="5" ${fill('#e3c08c')} ${K}/>`+tx(372,222,'C1');
+  const dio=(x,y,up,n)=>`<rect x="${x-14}" y="${y}" width="28" height="60" rx="6" ${fill('#ee9d6b')} ${K}/><rect x="${x-14}" y="${up?y+6:y+42}" width="28" height="12" fill="#1d2529"/>`+tx(x+22,y+37,n);
+  s+=dio(440,118,b.D2!=='T','D2')+dio(480,317,b.D1==='T','D1');
+  s+=`<rect x="652" y="170" width="76" height="160" rx="6" ${fill('#59646b')} ${K}/>`+tx(690,257,'U1',`text-anchor="middle" ${real?'fill="#fff"':''}`)+`<circle cx="${b.U1==='ZERO'?666:714}" cy="${b.U1==='ZERO'?186:314}" r="6" ${real?'fill="#fff"':''}/>`;
+  s+=[['1',612,186],['2',612,238],['3',612,322],['6',762,206],['5',762,240],['4',762,324]].map(p=>tx(p[1],p[2],p[0],'font-size="17"')).join('');
+  s+=`<circle cx="840" cy="250" r="68" ${fill('#c3c9cd')} ${K}/>`+plus(840,b.LS1==='4'?288:226)+tx(824,170,'LS1');
+  const N='font-weight="bold" fill="#0b5fa5"';
+  s+=[['PLUS',385,450,373,482],['S',320,250,313,284],['T',570,250,564,284],['ZERO',385,50,362,84]].map(([n,x,y,a,c])=>`<g ${touch&&n!=='ZERO'?`data-p="${n}" style="cursor:pointer"`:''}>${touch&&n!=='ZERO'?`<rect x="${x-32}" y="${y-22}" width="64" height="62" fill="transparent"/>`:''}<circle cx="${x}" cy="${y}" r="${touch===n?18:13}" fill="${touch===n?'#d33':'#fff'}" stroke="#0b5fa5" stroke-width="4"/>${tx(a,c,n,N)}</g>`).join('');
+  return wrap(930,500,s,real?'The board with its parts':'Board drawing'); }
+function torch(second){ const k='stroke="#1d2529" stroke-width="2.5"', N='font-weight="bold" fill="#0b5fa5"', c='stroke="#dca765" stroke-width="9" stroke-linejoin="round"'; let s='';
+  if(!second){ s=ln('M60 40H150M210 40H290M290 40V60M290 116V130M290 178V210M60 210H290M60 40V108M60 136V210',k)+ln('M36 108H84',k)+ln('M48 136H72','stroke="#1d2529" stroke-width="6"')+tx(88,104,'+')+tx(88,134,'battery')+`<circle cx="150" cy="40" r="6"/><circle cx="210" cy="40" r="4" fill="#fff" ${k}/>`+ln('M150 40L204 18',k)+tx(140,72,'dot')+tx(156,14,'switch')
+    +`<rect x="279" y="60" width="22" height="56" fill="#fff" ${k}/>`+tx(308,94,'resistor')+`<circle cx="290" cy="154" r="24" fill="#fff" ${k}/>`+tx(290,160,'lamp','font-size="14" text-anchor="middle"')+tx(320,146,'+')+tx(100,34,'A',N)+tx(240,34,'M',N)+tx(264,128,'N',N)+tx(160,232,'ZERO',N); }
+  else { s=`<rect x="4" y="4" width="392" height="236" rx="14" fill="#fbfbf8" stroke="#8a969c"/>`+ln('M330 60V34H250',c)+ln('M190 34H50V74',c)+ln('M50 134V180H110',c)+ln('M170 180H330V120',c)
+    +`<rect x="308" y="48" width="44" height="84" rx="8" fill="none" ${k}/>`+tx(322,76,'+')+tx(238,100,'battery')+`<rect x="184" y="20" width="72" height="28" rx="4" fill="none" ${k}/><circle cx="196" cy="34" r="6"/>`+tx(194,66,'switch')
+    +`<rect x="37" y="74" width="26" height="60" rx="4" fill="none" ${k}/>`+tx(70,110,'resistor')+`<circle cx="140" cy="180" r="32" fill="none" ${k}/>`+tx(154,187,'+')+tx(118,226,'lamp')+tx(272,26,'A',N)+tx(110,26,'M',N)+tx(26,164,'N',N)+tx(210,172,'ZERO',N); }
+  return wrap(400,244,s,second?'Board drawing of a torch':'Circuit drawing of a torch'); }
+
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY='flowerpot1';
+const NEW=()=>({ten:{},first:'',last:'',g:null,r:{},b:{...REVA},tries:[]});let st=NEW();try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const TEN=[['BT1','the end with the plus'],['C2','the end with the plus'],['X1','its two ends'],['R1','its two ends'],['C1','its two ends'],['D1','the end with the ring (on the circuit drawing: the end with the bar)'],['D2','the end with the ring (on the circuit drawing: the end with the bar)'],['R2','its two ends'],['U1','the dot: it stands at pin 1'],['LS1','the end with the plus']];
+const K=JSON.parse(atob('eyJCVDEiOiAwLCAiQzIiOiAwLCAiWDEiOiAwLCAiUjEiOiAwLCAiQzEiOiAwLCAiRDEiOiAxLCAiRDIiOiAwLCAiUjIiOiAwLCAiVTEiOiAwLCAiTFMxIjogMX0=')),f2=v=>(Math.abs(v)<.005?0:v).toFixed(2);
+function tab(i){$$('.t').forEach((e,k)=>e.hidden=k!==i);$$('#tabs button').forEach((e,k)=>e.classList.toggle('on',k===i));if(i===4)record()}
+$$('#tabs button').forEach((e,i)=>e.onclick=()=>tab(i));
+const potpic=(plant,wet)=>`<svg viewBox="0 0 220 230" role="img" aria-label="${plant?(wet?'A pot with a plant, just watered':'A pot with a dry plant'):'A pot without a plant'}">${plant?`<path d="M110 120V60" stroke="#4d8a46" stroke-width="6"/><path d="${wet?'M110 80Q70 70 62 30Q104 36 110 80M110 66Q146 60 156 18Q114 24 110 66':'M110 84Q74 78 56 96Q84 108 110 84M110 70Q146 64 164 84Q136 96 110 70'}" fill="#6aa861"/>`:''}${wet?'<path d="M30 60q-8 14 0 18q8-4 0-18M44 86q-8 14 0 18q8-4 0-18M184 70q-8 14 0 18q8-4 0-18" fill="#4a90c9"/>':''}<path d="M50 120H170L156 222H64Z" fill="#c9714a"/><rect x="42" y="108" width="136" height="26" rx="5" fill="#d98560"/><circle cx="110" cy="178" r="17" fill="#8d4a2d"/><g fill="#d98560"><circle cx="104" cy="172" r="2.5"/><circle cx="116" cy="172" r="2.5"/><circle cx="110" cy="179" r="2.5"/><circle cx="104" cy="186" r="2.5"/><circle cx="116" cy="186" r="2.5"/></g></svg>`;
+function pics(s){for(const n of[4,13])$('#p'+n).innerHTML=potpic(s!=='none',s==='water')}pics('dry');
+let tm=null;function voice(){if(!$('#snd').checked||!window.speechSynthesis)return;const v=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));if(v){const u=new SpeechSynthesisUtterance('Thank you');u.voice=v;speechSynthesis.speak(u)}}
+$$('[data-s]').forEach(e=>e.onclick=()=>{clearInterval(tm);const s=e.dataset.s;pics(s);$$('[data-s]').forEach(x=>x.classList.toggle('on',x===e));const R={4:scene(POT4,s).said,13:scene(POT13,s).said};let t=0;const speed=window.FAST?1:333;
+ const step=()=>{$('#clock').textContent=t<30?`${t} of 30 seconds`:'30 seconds have passed.';for(const n of[4,13]){const h=R[n].filter(x=>x<=t),now=h.some(x=>t-x<3);$('#s'+n).innerHTML=now&&t<30?'<span>Thank you.</span>':'';$('#l'+n).textContent=t<30&&!h.length?'':h.length?'Spoke at second '+h.join(', '):'Silent for 30 seconds'}if(R[4].includes(t)||R[13].includes(t))voice();if(t++>=30)clearInterval(tm)};step();tm=setInterval(step,speed)});
+$('#dc').innerHTML=circuit();$('#db').innerHTML=board(REVA);
+$('#ten').innerHTML='<tr><th>Part</th><th>Follow</th><th>On both drawings it joins</th></tr>'+TEN.map(([n,w])=>`<tr><td><b>${n}</b></td><td>${w}</td><td>${['same line','another line'].map((x,i)=>`<label><input type="radio" name="${n}" value="${i}" ${st.ten[n]===i?'checked':''}> ${i?'another line':'the same line'}</label>`).join('')}</td></tr>`).join('');
+$('#ten').onchange=e=>{st.ten[e.target.name]=+e.target.value;keep()};
+$('#count').onclick=()=>{const left=TEN.filter(([n])=>st.ten[n]===undefined).length;if(left){$('#cm').textContent=`Choose for every place first. ${left} still open.`;return}
+ let a=0,b=0;for(const[n]of TEN)if(st.ten[n])K[n]?a++:b++;const m=`${a} of ${Object.values(K).filter(x=>x).length} real differences named, ${b} named although the line is the same`;if(!st.first)st.first=m;st.last=m;keep();showc()};
+function showc(){if(st.last)$('#cm').innerHTML=`Now: ${st.last}.<br>Your first count: ${st.first}.`}showc();
+let pn='4',pt='';
+function mshow(){$('#mt').hidden=!st.g;['g0','g1','g2'].forEach((x,i)=>{if(st.g){$('#'+x).value=st.g[i];$('#'+x).disabled=true}});$('#guess').disabled=!!st.g;if(!st.g)return;$('#gm').textContent='Kept. They stay as they are, right or wrong.';
+ $$('[data-b]').forEach(e=>e.classList.toggle('on',e.dataset.b===pn));$('#mb').innerHTML=board(pn==='4'?POT4:POT13,true,pt||true);$$('#mb [data-p]').forEach(e=>e.onclick=()=>touch(e.dataset.p));
+ $('#mr').innerHTML='<tr><th>Line</th><th>Predicted</th><th>Pot 4</th><th>Pot 13</th></tr>'+['PLUS','S','T'].map((p,i)=>`<tr><td>${p}</td><td>${st.g[i]} V</td><td>${st.r['4'+p]?st.r['4'+p]+' V':''}</td><td>${st.r['13'+p]?st.r['13'+p]+' V':''}</td></tr>`).join('')}
+function touch(p){pt=p;const v=f2(meter(pn==='4'?POT4:POT13,p));st.r[pn+p]=v;$('#mv').textContent=v+' V';keep();mshow()}
+$$('[data-b]').forEach(e=>e.onclick=()=>{pn=e.dataset.b;pt='';$('#mv').textContent='0.00 V';mshow()});$$('[data-m]').forEach(e=>e.onclick=()=>touch(e.dataset.m));
+$('#guess').onclick=()=>{const g=['g0','g1','g2'].map(x=>$('#'+x).value.trim().replace(',','.').replace(/\s*v(olts?)?$/i,''));if(g.some(x=>x===''||isNaN(x))){$('#gm').textContent='Type three numbers, such as 1.2.';return}st.g=g;keep();mshow()};mshow();
+const OTHER={BT1:['PLUS','ZERO'],C2:['PLUS','ZERO'],D1:['PLUS','T'],D2:['T','ZERO'],U1:['ZERO','4'],LS1:['5','4']},MARK={BT1:'plus',C2:'plus',D1:'ring',D2:'ring',U1:'dot',LS1:'plus'};
+$('#turns').innerHTML=Object.keys(OTHER).map(n=>`<button data-r="${n}">Turn the ${MARK[n]} of ${n}</button>`).join('');
+const turned=()=>Object.keys(OTHER).filter(n=>st.b[n]!==REVA[n]).map(n=>n+' '+MARK[n]);
+function yshow(){$('#yb').innerHTML=board(st.b);$$('[data-r]').forEach(e=>e.setAttribute('aria-pressed',st.b[e.dataset.r]!==REVA[e.dataset.r]));$('#tries').innerHTML=st.tries.length?'<tr><th>Turned</th><th>No plant</th><th>Dry plant</th><th>Watering</th></tr>'+st.tries.map(t=>`<tr>${t.map(x=>`<td>${x}</td>`).join('')}</tr>`).join(''):''}
+$$('[data-r]').forEach(e=>e.onclick=()=>{const n=e.dataset.r;st.b[n]=OTHER[n].find(x=>x!==st.b[n]);$('#ym').textContent='';keep();yshow()});
+$('#back').onclick=()=>{st.b={...REVA};$('#ym').textContent='';keep();yshow()};
+$('#play').onclick=()=>{const w=stop(st.b),n=turned().join(', ')||'nothing (revision A)';if(w){$('#ym').textContent=w==='short'?'The page stops. From PLUS to ZERO, about 1 ampere runs through D1 and D2. That is far too much for these parts.':'The page stops. A part would get its battery voltage the wrong way round.';row([n,'stopped','stopped','stopped']);return}
+ $('#ym').textContent='Played. The new line is the last one in the table.';row([n,...['none','dry','water'].map(s=>{const r=scene(st.b,s),k=r.said.length;return`${f2(r.top)} V, ${k?k===1?'speaks once':`speaks ${k} times`:'silent'}`})])};
+function row(r){st.tries=st.tries.filter(x=>x[0]!==r[0]);st.tries.push(r);keep();yshow()}yshow();
+function record(){const L=['PART 1. TEN PLACES'];for(const[n]of TEN)L.push(`${n}: ${st.ten[n]===undefined?'open':st.ten[n]?'another line':'same line'}`);L.push('First count: '+(st.first||'none'),'Last count: '+(st.last||'none'),'','PART 2. THE METER, DRY PLANT, BLACK TIP ON ZERO');
+ ['PLUS','S','T'].forEach((p,i)=>L.push(`${p}: predicted ${st.g?st.g[i]+' V':'open'}, pot 4 ${st.r['4'+p]?st.r['4'+p]+' V':'open'}, pot 13 ${st.r['13'+p]?st.r['13'+p]+' V':'open'}`));
+ L.push('','PART 3. MY BOARD DRAWING');for(const t of st.tries)L.push(`Turned: ${t[0]}. No plant: ${t[1]}. Dry plant: ${t[2]}. Watering: ${t[3]}`);$('#rec').value=L.join('\n')}
+$('#copy').onclick=async()=>{const e=$('#rec');e.focus();e.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}if(!ok)try{await navigator.clipboard.writeText(e.value);ok=true}catch(x){}$('#rm').textContent=ok?'Copied.':'Press Ctrl and C, or Command and C on a Mac.'};
+$('#wipe').onclick=()=>{if(confirm('Delete your list, predictions, readings and tries?')){try{localStorage.removeItem(KEY)}catch(e){}st=NEW();location.reload()}};
+tab(0);
+</script></body></html>
